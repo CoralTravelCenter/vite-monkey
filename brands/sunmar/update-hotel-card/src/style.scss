@@ -1,8 +1,8 @@
 /* ============================================================
-   Переверстка карточки отеля (десктоп ≥ 993px)
+   Переверстка карточки отеля (десктоп ≥ 768px)
    Сетка: [слайдер 33%] [информация 1fr] [цена/кнопка 24%]
    ============================================================ */
-@media (min-width: 993px) {
+@media (min-width: 768px) {
 
     /* --- 1. Скрываем второстепенные элементы карточки --- */
     /* ВНИМАНИЕ: не трогаем SearchResultDisplayOptions_* —
@@ -467,7 +467,7 @@
    Требует Chrome 117+ / Safari 16+ / Firefox 71+.
    Без него остаётся рабочая сетка из первого прохода.
    ============================================================ */
-@media (min-width: 993px) {
+@media (min-width: 768px) {
 
     div[id*="hotelListCard"] [data-testid="hc-container"] {
         grid-template-rows: 40px max-content max-content 1fr auto 56px;
@@ -489,5 +489,45 @@
     div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
         grid-row: 4 / 6;
         margin-top: 44px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 992px) {
+    div[id*="hotelListCard"] [data-testid="hc-container"] {
+        grid-template-columns: min(30%, 280px) minmax(0, 1fr) minmax(239px, 24%);
+        column-gap: 12px;
+    }
+
+    div[id*="hotelListCard"] [data-testid="hc-info"] {
+        column-gap: 8px;
+    }
+
+    div[id*="hotelListCard"] [class*="HotelCategory_hotelCategory__"] {
+        container-type: normal;
+    }
+
+    div[id*="hotelListCard"] .hotel-name h2 {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    div[id*="hotelListCard"] .hotel-card-about {
+        min-width: 0;
+    }
+
+    div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+        align-items: flex-start;
+    }
+
+    div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] > span {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
