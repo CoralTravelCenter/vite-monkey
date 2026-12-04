@@ -1,0 +1,744 @@
+/* ============================================================
+   Карточка отеля: переверстка через CSS Grid.
+   Общая идея — «растворяем» промежуточные обёртки через
+   display: contents и раскладываем детей по именованным областям.
+   ============================================================ */
+
+/* --- 1. Переменные карточки --- */
+div[id*="hotelListCard"] {
+  --card-price-width: 223px; /* ширина правой колонки */
+  --card-gap: 12px;          /* горизонтальный зазор сетки */
+}
+
+/* --- 2. Скрываем второстепенные элементы --- */
+div[id*="hotelListCard"] :is(
+  .meal-room-type-information,
+  .hotel-features-icon,
+  .hotel-card-distance-information,
+  .installment-credit-information,
+  .price-calendar,
+  .add-to-compare-list,
+  .elite-service-icon-and-tooltip,
+  .separator,
+  #hotelCardPriceSurcharges,
+  [class*="HotelCardPrice_hotelCardShortviewFlightIncluded__"],
+  [class*="HotelCardPrice_hrGray__"],
+  [class*="PromotionArea_validText__"]
+) {
+  display: none;
+}
+
+/* --- 3. Промежуточные обёртки «растворяются», дети попадают в общий грид --- */
+div[id*="hotelListCard"] :is(
+  [data-testid="hc-info"],
+  [data-testid="hc-price"],
+  [class*="HotelCardPrice_hotelCardPriceWrapper__"],
+  [class*="HotelCardPrice_hotelCardPriceContainer__"],
+  .hotel-card-about
+),
+div[id*="hotelListCard"] div:has(> #HotelCardInformatiom_HotelName-link) {
+  display: contents;
+}
+
+/* --- 4. Контейнер карточки (общая «коробка») --- */
+div[id*="hotelListCard"] [data-testid="hc-container"] {
+  position: relative;
+  min-width: 0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* --- 5. Присвоение grid-area семантическим блокам --- */
+
+/* строка локации (шапка карточки) */
+div[id*="hotelListCard"] .hotel-card-information-heading {
+  grid-area: location;
+  min-width: 0;
+  margin: 0;
+  align-items: center;
+}
+
+div[id*="hotelListCard"] .location {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* название отеля */
+div[id*="hotelListCard"] #HotelCardInformatiom_HotelName-link {
+  grid-area: name;
+  min-width: 0;
+}
+
+div[id*="hotelListCard"] .hotel-name h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+/* категория / звёзды */
+div[id*="hotelListCard"] [class*="HotelCategory_hotelCategory__"] {
+  grid-area: category;
+  align-self: center;
+  margin: 0;
+}
+
+/* рейтинг Tripadvisor */
+div[id*="hotelListCard"] .trip-advisor-rating {
+  grid-area: tripadvisor;
+  align-self: center;
+  margin: 0;
+}
+
+/* данные тура (перелёт и т.п.) */
+div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"] {
+  grid-area: travel;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+div[id*="hotelListCard"] [class*="StayNights_stayNights__"] > span {
+  display: none;
+}
+
+/* питание в номере */
+div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+  grid-area: meal;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  line-height: 20px;
+}
+
+div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Исходная иконка питания — вытаскиваем через display: contents */
+div[id*="hotelListCard"] .meal-room-type-information {
+  display: contents;
+}
+
+div[id*="hotelListCard"] .meal-type-information {
+  grid-area: meal;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+div[id*="hotelListCard"] .meal-type-information > p,
+div[id*="hotelListCard"] .room-type-information {
+  display: none;
+}
+
+div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+  padding-left: 24px; /* место под иконку */
+}
+
+/* цена */
+div[id*="hotelListCard"] [class*="HotelCardPrice_priceInfo__"] {
+  grid-area: price;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+div[id*="hotelListCard"] .price-from-text {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+div[id*="hotelListCard"] .old-price-information {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+div[id*="hotelListCard"] .primary-price {
+  color: #077dad;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+div[id*="hotelListCard"] .prices {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+div[id*="hotelListCard"] .price-block-row {
+  align-items: flex-start;
+}
+
+/* скидка (лента/ribbon) */
+div[id*="hotelListCard"] .discount-container .ant-ribbon {
+  top: auto;
+  right: -17px;
+  bottom: 4px;
+  min-width: 90px;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  background: #389e0d;
+}
+
+/* промо-плашка */
+div[id*="hotelListCard"] [class*="PromotionArea_promotionArea__"] {
+  grid-area: promo;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+div[id*="hotelListCard"] .promotion_container {
+  width: 100%;
+}
+
+div[id*="hotelListCard"] [class*="PromotionArea_promotionCard__"] {
+  justify-content: center;
+  width: 100%;
+  min-height: 24px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #bae0ff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* кэшбэк */
+div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] {
+  grid-area: bonus;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px 6px 8px;
+  border-radius: 6px;
+  background: #feefcd;
+}
+
+/* кнопка «Выбрать» */
+div[id*="hotelListCard"] #SelectHotelButton-link {
+  grid-area: button;
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+div[id*="hotelListCard"] [data-testid="hc-select-hotel-btn"] {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+/* ============================================================
+   Десктоп (≥ 768px): 4 колонки × 6 строк, именованные области
+   ============================================================ */
+@media (min-width: 768px) {
+
+  div[id*="hotelListCard"] [data-testid="hc-container"] {
+    display: grid;
+    grid-template-columns:
+      min(33%, 338px)          /* слайдер */
+      max-content              /* категория / tripadvisor */
+      minmax(0, 1fr)           /* центральная колонка */
+      var(--card-price-width); /* цена / бонусы / кнопка */
+
+    grid-template-rows:
+      32px              /* location / promo      */
+      auto              /* name / price          */
+      20px              /* category / tripadvisor*/
+      auto              /* travel / price        */
+      auto              /* meal / bonus          */
+      minmax(72px, 1fr);/* button                */
+
+    grid-template-areas:
+      "slider location location promo"
+      "slider name     name     price"
+      "slider category tripad. price"
+      "slider travel   travel   price"
+      "slider meal     meal     bonus"
+      "slider .        .        button";
+
+    gap: 4px var(--card-gap);
+    min-height: 258px;
+    padding: 8px 8px 0 0;
+  }
+
+  /* слайдер тянется на всю высоту карточки */
+  div[id*="hotelListCard"] [data-testid="hc-slider"] {
+    grid-area: slider;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-width: 0;
+    margin-top: -8px;
+    border-radius: 12px 0 0 12px;
+    overflow: hidden;
+    aspect-ratio: auto;
+  }
+
+  div[id*="hotelListCard"] .carouselContainer {
+    height: 100%;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_priceInfo__"] {
+    align-self: end;
+    margin-bottom: 8px;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"],
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+    font-size: 14px;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"] {
+    margin-top: 8px;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] {
+    align-self: start;
+    min-height: 46px;
+  }
+
+  div[id*="hotelListCard"] #SelectHotelButton-link {
+    align-self: end;
+    margin-bottom: 8px;
+  }
+
+  /* Вертикальный разделитель правой колонки.
+     Абсолютное позиционирование — чтобы не зависеть от высот блоков. */
+  div[id*="hotelListCard"] [data-testid="hc-container"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(var(--card-price-width) + 24px);
+    width: 1px;
+    background: rgb(0 0 0 / 6%);
+    pointer-events: none;
+  }
+}
+
+/* ============================================================
+   Мобильная версия (≤ 767px): одна колонка, слайдер сверху
+   ============================================================ */
+@media (max-width: 767px) {
+
+  div[id*="hotelListCard"] [data-testid="hc-container"] {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas:
+      "slider   slider"
+      "location location"
+      "name     name"
+      "category tripadvisor"
+      "meal     meal"
+      "travel   travel"
+      "price    price"
+      "bonus    bonus"
+      "button   button";
+    gap: 8px 16px;
+    padding: 0 12px 12px;
+  }
+
+  div[id*="hotelListCard"] [data-testid="hc-slider"] {
+    grid-area: slider;
+    width: calc(100% + 24px); /* вылезаем на всю ширину карточки */
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    margin: 0 -12px 4px;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 358 / 210;
+  }
+
+  div[id*="hotelListCard"] .carouselContainer {
+    height: 100%;
+  }
+
+  div[id*="hotelListCard"] .hotel-card-information-heading {
+    min-height: 32px;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"],
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+    font-size: 12px;
+  }
+
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"],
+  div[id*="hotelListCard"] .meal-type-information {
+    margin-top: 4px;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_priceInfo__"] {
+    margin-top: 4px;
+  }
+
+  /* Промо-плашка «приклеивается» к цене в правом верхнем углу */
+  div[id*="hotelListCard"] [class*="PromotionArea_promotionArea__"] {
+    grid-area: price;
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    width: max-content;
+    max-width: 55%;
+    margin-top: 22px;
+    margin-right: -12px;
+  }
+
+  div[id*="hotelListCard"] [class*="PromotionArea_promotionCard__"] {
+    border-bottom-right-radius: 0;
+  }
+
+  div[id*="hotelListCard"] .discount-container .ant-ribbon {
+    right: -20px;
+    bottom: 0;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] {
+    margin-top: 4px;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] > span:last-child {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  div[id*="hotelListCard"] #SelectHotelButton-link {
+    margin-top: 4px;
+  }
+}
+
+/* ============================================================
+   Десктоп: если промо-плашки нет — цена растягивается наверх
+   ============================================================ */
+@media (min-width: 768px) {
+  div[id*="hotelListCard"]
+  [data-testid="hc-container"]:not(:has([class*="PromotionArea_promotionCard__"]))
+  [class*="HotelCardPrice_priceInfo__"] {
+    grid-row: 1 / 5;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+/* ============================================================
+   Финальные уточнения карточек (переопределяют предыдущие правила)
+   ============================================================ */
+
+/* --- Звёзды рейтинга (BasicRating) — 16px --- */
+div[id*="hotelListCard"] [class*="BasicRating_rate__"] {
+  --rating-icon-width: 16px !important;
+  --rating-icon-height: 16px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+}
+
+div[id*="hotelListCard"] [class*="BasicRating_item__"] {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  margin: 0 !important;
+}
+
+div[id*="hotelListCard"] [class*="BasicRating_item__"] svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* --- Питание: скрываем старую разметку, рисуем свою SVG-иконку --- */
+div[id*="hotelListCard"] .meal-room-type-information {
+  display: none;
+}
+
+div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+  align-items: center;
+  padding-left: 0;
+  gap: 4px;
+}
+
+div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"]::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  background: var(--meal-icon) center / 20px 20px no-repeat;
+}
+
+/* --- Десктоп: правки размеров сетки и абсолютное позиционирование
+       бонусов и кнопки в правой колонке --- */
+@media (min-width: 768px) {
+
+  div[id*="hotelListCard"] [data-testid="hc-container"] {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    grid-template-rows: 32px 26px 24px 29px 22px 77px;
+    row-gap: 8px;
+  }
+
+  div[id*="hotelListCard"] .hotel-card-information-heading-right {
+    margin-right: 12px;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCategory_hotelCategory__"] {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    margin: 0;
+  }
+
+  div[id*="hotelListCard"] .trip-advisor-rating {
+    align-self: center;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"],
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+    align-self: start;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+    line-height: 22px;
+  }
+
+  /* слайдер «вылезает» вверх, компенсируя верхний padding контейнера */
+  div[id*="hotelListCard"] [data-testid="hc-slider"] {
+    height: calc(100% + 8px);
+    min-height: 0;
+  }
+
+  /* растягиваем внутренние уровни слайдера на всю высоту */
+  div[id*="hotelListCard"] .hotel-card-slider :is(
+    .slick-list,
+    .slick-track,
+    .slick-slide,
+    .slick-slide > div
+  ) {
+    height: 100%;
+  }
+
+  div[id*="hotelListCard"] .hotel-card-slider img {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* скидка — в правом нижнем углу блока цены */
+  div[id*="hotelListCard"] .prices {
+    position: relative;
+  }
+
+  div[id*="hotelListCard"] .discount-container {
+    position: absolute !important;
+    left: auto !important;
+    right: -9px !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: none !important;
+  }
+
+  div[id*="hotelListCard"] .discount-container .ant-ribbon {
+    right: -5px !important;
+  }
+
+  /* внутренние обёртки цены не должны образовывать своих контекстов */
+  div[id*="hotelListCard"] :is(
+    [data-testid="hc-price"],
+    [class*="HotelCardPrice_hotelCardPriceWrapper__"],
+    [class*="HotelCardPrice_hotelCardPriceContainer__"]
+  ) {
+    position: static;
+  }
+
+  /* бонус и кнопка прибиты к правому краю карточки */
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"],
+  div[id*="hotelListCard"] #SelectHotelButton-link {
+    position: absolute;
+    grid-area: auto;
+    top: auto;
+    right: 8px;
+    width: var(--card-price-width);
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] {
+    bottom: 64px;
+    height: 46px;
+    min-height: 0;
+  }
+
+  div[id*="hotelListCard"] #SelectHotelButton-link {
+    bottom: 8px;
+    height: 48px;
+    border-radius: 8px;
+    background: #077dad;
+  }
+
+  div[id*="hotelListCard"] [data-testid="hc-select-hotel-btn"] {
+    background: #077dad;
+  }
+}
+
+/* --- Иконка питания (data-URI SVG «вилка + нож») --- */
+div[id*="hotelListCard"] {
+  --meal-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3.33398%201.66669V5.50002C3.33398%206.60459%204.22942%207.50002%205.33398%207.50002H7.16732C8.27189%207.50002%209.16732%206.60459%209.16732%205.50002V1.66669%22%20stroke-linejoin%3D%22round%22%20stroke%3D%22black%22%20stroke-opacity%3D%220.85%22%2F%3E%3Cpath%20d%3D%22M12.084%201.66669V12.9167H16.6673V6.25002C16.6673%203.71872%2014.6153%201.66669%2012.084%201.66669Z%22%20stroke-linejoin%3D%22round%22%20stroke%3D%22black%22%20stroke-opacity%3D%220.85%22%2F%3E%3Cpath%20d%3D%22M6.25%201.66669V18.3334%22%20stroke-linejoin%3D%22round%22%20stroke%3D%22black%22%20stroke-opacity%3D%220.85%22%2F%3E%3Cpath%20d%3D%22M12.084%209.16669V18.3334%22%20stroke-linejoin%3D%22round%22%20stroke%3D%22black%22%20stroke-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ============================================================
+   Мобильные уточнения (по макету 2292:19939)
+   Практически всё — !important, чтобы перебить предыдущие правила.
+   ============================================================ */
+@media (max-width: 767px) {
+
+  div[id*="hotelListCard"] [data-testid="hc-container"] {
+    height: auto !important;
+    min-height: 0 !important;
+    grid-template-rows: auto !important;
+    column-gap: 16px !important;
+    row-gap: 8px !important;
+    padding: 0 12px 12px !important;
+    grid-template-areas:
+      "slider   slider"
+      "location location"
+      "name     name"
+      "category tripadvisor"
+      "meal     meal"
+      "travel   travel"
+      "price    price"
+      "bonus    bonus"
+      "button   button" !important;
+  }
+
+  div[id*="hotelListCard"] [data-testid="hc-slider"] {
+    width: calc(100% + 24px) !important;
+    height: 210px !important;
+    aspect-ratio: auto !important;
+    margin: 0 -12px 4px !important;
+  }
+
+  div[id*="hotelListCard"] .hotel-card-information-heading {
+    margin: 0 !important;
+    min-height: 32px;
+  }
+
+  div[id*="hotelListCard"] .hotel-card-name-link {
+    margin: -4px 0 0 !important;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCategory_hotelCategory__"],
+  div[id*="hotelListCard"] .trip-advisor-rating {
+    align-self: center !important;
+    margin: -4px 0 0 !important;
+  }
+
+  div[id*="hotelListCard"] [class*="RoomMealInformation_roomMealInformation__"] {
+    padding-left: 0 !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    align-items: center !important;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_travelInfo__"] {
+    margin: 0 !important;
+    font-size: 12px !important;
+    gap: 8px !important;
+  }
+
+  div[id*="hotelListCard"] [class*="HotelCardPrice_priceInfo__"] {
+    margin-top: 4px !important;
+    position: relative;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] {
+    margin-top: 4px !important;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  div[id*="hotelListCard"] [class*="CoralBonusInformation_coralBonusInformation__"] > span:last-child {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  div[id*="hotelListCard"] #SelectHotelButton-link {
+    margin-top: 4px !important;
+  }
+
+  /* Промо-плашка в мобилке с «загнутым» уголком */
+  div[id*="hotelListCard"] [class*="PromotionArea_promotionArea__"] {
+    grid-area: price !important;
+    align-self: start;
+    justify-self: end;
+    max-width: 65%;
+    width: max-content;
+    margin: 18px -17px 0 0 !important;
+    z-index: 1;
+  }
+
+  div[id*="hotelListCard"] [class*="PromotionArea_promotionCard__"] {
+    position: relative;
+    overflow: visible;
+    border-bottom-right-radius: 0;
+  }
+
+  /* Псевдоэлемент-«загиб» под плашкой */
+  div[id*="hotelListCard"] [class*="PromotionArea_promotionCard__"]::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 6px;
+    height: 4.5px;
+    background: #91caff;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    pointer-events: none;
+  }
+
+  div[id*="hotelListCard"] .discount-container {
+    position: absolute !important;
+    left: auto !important;
+    right: -12px !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: none !important;
+  }
+
+  div[id*="hotelListCard"] .discount-container .ant-ribbon {
+    right: -6px !important;
+    bottom: 0 !important;
+    top: auto !important;
+  }
+}
