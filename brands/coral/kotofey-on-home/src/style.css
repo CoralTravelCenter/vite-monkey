@@ -1,0 +1,17 @@
+#kotofey-link {
+    --cof: 2;
+    --base-width: 150px;
+    --offset: 0;
+
+    display: block;
+    position: fixed;
+    bottom: var(--offset);
+    left: var(--offset);
+    z-index: 1000;
+}
+
+#kotofey-link > video {
+    width: min(var(--base-width), calc(100vw / 7.5 * var(--cof)));
+    height: auto;
+    object-fit: cover;
+}

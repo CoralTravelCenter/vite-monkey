@@ -1,0 +1,46 @@
+#game-timer {
+    --prime-color: #103552;
+    --fz-labels: 10px;
+    display: block;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+#game-timer::part(container) {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    gap: 0;
+    position: relative;
+    flex-direction: column;
+    align-items: start;
+}
+
+#game-timer::part(content) {
+    display: none;
+}
+
+#game-timer::part(countdown-block) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #103552;
+}
+
+[alt="payment-logo"] {
+    display: none;
+}
+
+#game-timer::part(container):before {
+    content: "До начала игры осталось:";
+    text-box: trim-both cap alphabetic;
+    grid-area: timer-text;
+    margin-bottom: 8px;
+    font-size: 12px;
+    display: block;
+}
