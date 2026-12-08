@@ -70,3 +70,23 @@ export function waitForElement(selector, options = {}) {
     timeoutMessage: `waitForElement timed out after ${timeoutMs}ms`,
   });
 }
+
+export function waitForElementLight(selector, root = document) {
+    return new Promise((resolve) => {
+        const existing = root.querySelector(selector);
+        if (existing) {
+            resolve(existing);
+            return;
+        }
+
+        const observer = new MutationObserver(() => {
+            const element = root.querySelector(selector);
+            if (element) {
+                observer.disconnect();
+                resolve(element);
+            }
+        });
+
+        observer.observe(root, { childList: true, subtree: true, attributes: true });
+    });
+}
